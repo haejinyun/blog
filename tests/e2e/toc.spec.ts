@@ -119,3 +119,51 @@ test.describe('글 상세 목차(TOC)', () => {
     await expect(current).toHaveText(entries.at(-1)?.title ?? '');
   });
 });
+
+test.describe('넓은 화면의 고정 목차', () => {
+  test.use({ viewport: { width: 1280, height: 600 } });
+
+  /** 소제목이 가장 많은 글 (목차가 화면보다 길어지기 쉬움) */
+  const longestTocPost = [...postsWithToc].sort(
+    (a, b) => flattenToc(b.toc).length - flattenToc(a.toc).length,
+  )[0];
+
+  test('목차가 화면보다 길면 잘리지 않고 목차 안에서 스크롤된다', async ({ page }) => {
+    test.skip(!longestTocPost, '목차가 있는 글이 없음');
+    if (!longestTocPost) return;
+
+    await page.goto(`/blog/${longestTocPost.slug}`);
+    // 맨 위에서는 목차가 글 제목 아래에서 시작한다. 내려가서 목차가 화면 위에 고정된 뒤 확인한다
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const toc = page.getByRole('navigation', { name: '목차' });
+    const box = await toc.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        bottom: rect.bottom,
+        overflowY: getComputedStyle(element).overflowY,
+        scrollable: element.scrollHeight > element.clientHeight,
+      };
+    });
+    const viewportHeight = page.viewportSize()?.height ?? 0;
+
+    expect(box.bottom).toBeLessThanOrEqual(viewportHeight);
+    expect(box.overflowY).toBe('auto');
+    test.skip(!box.scrollable, '이 화면 높이에서는 목차가 넘치지 않음');
+  });
+
+  test('끝까지 읽으면 목차도 따라 스크롤되어 마지막 항목이 보인다', async ({ page }) => {
+    test.skip(!longestTocPost, '목차가 있는 글이 없음');
+    if (!longestTocPost) return;
+
+    const last = flattenToc(longestTocPost.toc).at(-1);
+    if (!last) return;
+
+    await page.goto(`/blog/${longestTocPost.slug}`);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    const toc = page.getByRole('navigation', { name: '목차' });
+    const activeLink = toc.locator('[aria-current="location"]');
+    await expect(activeLink).toHaveText(last.title);
+    await expect(activeLink).toBeInViewport();
+  });
+});

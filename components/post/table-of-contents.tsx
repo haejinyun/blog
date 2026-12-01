@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, useEffect, useState } from 'react';
+import { type MouseEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import type { TocItem } from '@/lib/content';
 import { getPreferredScrollBehavior } from '@/lib/scroll-behavior';
 
@@ -62,14 +62,50 @@ function useActiveTocUrl(items: TocItem[]): string | null {
   return activeUrl;
 }
 
-/** 글·프로젝트 목차. 지금 읽고 있는 섹션의 항목을 강조한다. */
+/** 강조된 항목을 목차 상자 가장자리에서 이만큼 떨어뜨려 보여준다 (px) */
+const ACTIVE_ITEM_MARGIN = 24;
+
+/**
+ * 지금 읽는 항목이 목차 상자 밖에 있으면 목차만 스크롤해서 보이게 한다.
+ * 페이지(window)는 건드리지 않도록 scrollIntoView 대신 목차 상자의 scrollTop 을 직접 바꾼다.
+ * 목차가 스크롤되지 않는 좁은 화면에서는 scrollTop 이 바뀌지 않아 아무 일도 없다.
+ */
+function useKeepActiveItemVisible(navRef: RefObject<HTMLElement | null>, activeUrl: string | null) {
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!nav || !active || !activeUrl) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    if (activeRect.top < navRect.top + ACTIVE_ITEM_MARGIN) {
+      nav.scrollTop -= navRect.top + ACTIVE_ITEM_MARGIN - activeRect.top;
+      return;
+    }
+    if (activeRect.bottom > navRect.bottom - ACTIVE_ITEM_MARGIN) {
+      nav.scrollTop += activeRect.bottom - (navRect.bottom - ACTIVE_ITEM_MARGIN);
+    }
+  }, [navRef, activeUrl]);
+}
+
+/**
+ * 글·프로젝트 목차. 지금 읽고 있는 섹션의 항목을 강조한다.
+ * 넓은 화면(xl)에서는 본문 옆에 고정되므로, 소제목이 많아도 잘리지 않게 화면 높이 안에서 목차만 스크롤된다.
+ * (고정 위치 top-24 = 6rem + 아래 여백 2rem = 8rem)
+ */
 export function TableOfContents({ items }: TableOfContentsProps) {
   const activeUrl = useActiveTocUrl(items);
+  const navRef = useRef<HTMLElement>(null);
+  useKeepActiveItemVisible(navRef, activeUrl);
 
   if (items.length === 0) return null;
 
   return (
-    <nav aria-labelledby="toc-heading" className="text-sm">
+    <nav
+      ref={navRef}
+      aria-labelledby="toc-heading"
+      className="text-sm break-keep xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto xl:overscroll-contain"
+    >
       <h2
         id="toc-heading"
         className="mb-3 text-caption tracking-caption text-muted-foreground uppercase"
