@@ -14,6 +14,7 @@ interface TocEntry {
 interface BuiltPost {
   slug: string;
   title: string;
+  description: string;
   date: string;
   draft: boolean;
   tags: string[];

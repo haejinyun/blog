@@ -8,7 +8,7 @@ interface PostHeaderProps {
 
 export function PostHeader({ post }: PostHeaderProps) {
   return (
-    <header className="flex flex-col gap-4 border-b border-border pb-8">
+    <header className="flex flex-col gap-4 border-b border-border pb-8 break-keep">
       <h1 className="text-heading-sm font-normal sm:text-heading">{post.title}</h1>
       <p className="text-muted-foreground sm:text-body">{post.description}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-caption tracking-caption text-muted-foreground">

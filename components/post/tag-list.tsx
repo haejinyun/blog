@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ABOVE_STRETCHED_LINK } from '@/components/common/stretched-link';
 import { tagPath } from '@/lib/routes';
 
 interface TagListProps {
@@ -14,7 +15,7 @@ export function TagList({ tags }: TagListProps) {
         <li key={tag}>
           <Link
             href={tagPath(tag)}
-            className="rounded-sm bg-surface px-[7px] py-1 text-caption tracking-caption text-muted-foreground hover:text-foreground"
+            className={`rounded-sm bg-surface px-[7px] py-1 text-caption tracking-caption text-muted-foreground hover:text-foreground ${ABOVE_STRETCHED_LINK}`}
           >
             #{tag}
           </Link>

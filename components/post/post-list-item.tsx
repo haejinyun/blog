@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { STRETCHED_LINK, STRETCHED_LINK_ROW } from '@/components/common/stretched-link';
 import type { PostMeta } from '@/lib/content';
 import { postPath } from '@/lib/routes';
 import { PostDate } from './post-date';
@@ -12,10 +13,13 @@ interface PostListItemProps {
 
 export function PostListItem({ post, headingLevel: Heading = 'h2' }: PostListItemProps) {
   return (
-    <article className="group flex items-start gap-5 py-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <article className={`group flex items-start gap-5 py-6 ${STRETCHED_LINK_ROW}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 break-keep">
         <Heading className="text-body font-normal">
-          <Link href={postPath(post.slug)} className="underline-offset-4 group-hover:underline">
+          <Link
+            href={postPath(post.slug)}
+            className={`underline-offset-4 group-hover:underline ${STRETCHED_LINK}`}
+          >
             {post.title}
           </Link>
         </Heading>

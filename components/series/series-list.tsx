@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { STRETCHED_LINK, STRETCHED_LINK_ROW } from '@/components/common/stretched-link';
 import { PostDate } from '@/components/post/post-date';
 import type { Series } from '@/lib/content';
 import { seriesPath } from '@/lib/routes';
@@ -31,9 +32,12 @@ export function SeriesList({ items }: SeriesListProps) {
 
 function SeriesListItem({ series, postCount, lastUpdated }: SeriesSummary) {
   return (
-    <article className="group flex flex-col gap-2 py-6">
+    <article className={`group flex flex-col gap-2 py-6 break-keep ${STRETCHED_LINK_ROW}`}>
       <h2 className="text-body font-normal">
-        <Link href={seriesPath(series.slug)} className="underline-offset-4 group-hover:underline">
+        <Link
+          href={seriesPath(series.slug)}
+          className={`underline-offset-4 group-hover:underline ${STRETCHED_LINK}`}
+        >
           {series.title}
         </Link>
       </h2>

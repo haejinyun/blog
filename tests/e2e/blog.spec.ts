@@ -23,6 +23,37 @@ test.describe('/blog 글 목록', () => {
     await expect(link).toHaveAttribute('target', '_blank');
   });
 
+  test('목록 행의 제목이 아닌 곳(설명)을 눌러도 글 상세로 이동한다', async ({ page }) => {
+    const [latest] = publishedPosts;
+    test.skip(!latest, '공개 글이 없음');
+    if (!latest) return;
+
+    await page.goto('/blog');
+    // 설명 문단 위는 늘린 링크 영역이 덮고 있다. 사용자처럼 그 위치를 마우스로 누른다
+    const description = page.locator('main article').first().getByText(latest.description);
+    const box = await description.boundingBox();
+    if (!box) throw new Error('설명 문단이 화면에 없음');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    await expect(page).toHaveURL(`/blog/${latest.slug}`);
+  });
+
+  test('목록 행 안의 태그를 누르면 글이 아니라 태그 페이지로 이동한다', async ({ page }) => {
+    const post = publishedPosts.find((entry) => entry.tags.length > 0);
+    test.skip(!post, '태그가 달린 글이 없음');
+    if (!post) return;
+
+    const [tag] = post.tags;
+    await page.goto('/blog');
+    await page
+      .locator('main article')
+      .filter({ hasText: post.title })
+      .getByRole('link', { name: `#${tag}`, exact: true })
+      .click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`#${tag}`);
+  });
+
   test('draft 글은 목록에 없다', async ({ page }) => {
     test.skip(draftPosts.length === 0, 'draft 글이 없음');
     await page.goto('/blog');
