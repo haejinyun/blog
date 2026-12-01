@@ -312,3 +312,16 @@ test('굵게·기울임·인라인 코드가 들어간 소제목도 목차 제�
     { title: '일반 소제목', url: '#일반-소제목', items: [] },
   ]);
 });
+
+test('서로 다른 태그가 같은 주소가 되면 빌드가 실패한다', () => {
+  const { exitCode, output } = buildFixture('tag-slug-collision', {
+    'content/posts/2026/11/first/index.mdx': postFile({ ...validFrontmatter, tags: '["Node.js"]' }),
+    'content/posts/2026/11/second/index.mdx': postFile({
+      ...validFrontmatter,
+      tags: '["Node-js"]',
+    }),
+  });
+
+  expect(exitCode).not.toBe(0);
+  expect(output).toContain('/tags/Node-js');
+});

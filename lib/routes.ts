@@ -1,4 +1,5 @@
 import type { Route } from 'next';
+import { toTagSlug } from './tag-slug';
 
 /**
  * 사이트 내부 경로 생성 함수. 링크, canonical, sitemap, RSS 가 같은 경로를 쓰도록 한곳에 모은다.
@@ -11,8 +12,9 @@ export function postPath(slug: string): Route {
   return `/blog/${encodeURIComponent(slug)}` as Route;
 }
 
+/** 태그 페이지 경로. 주소에는 태그 이름 대신 toTagSlug 결과를 쓴다 ('Node.js' → '/tags/Node-js') */
 export function tagPath(tag: string): Route {
-  return `/tags/${encodeURIComponent(tag)}` as Route;
+  return `/tags/${encodeURIComponent(toTagSlug(tag))}` as Route;
 }
 
 export function seriesPath(slug: string): Route {

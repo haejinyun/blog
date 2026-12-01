@@ -2,6 +2,7 @@ import rehypeShiki from '@shikijs/rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import { assets, defineCollection, defineConfig, s } from 'velite';
+import { toTagSlug } from './lib/tag-slug';
 
 /**
  * 콘텐츠 빌드 설정.
@@ -222,6 +223,7 @@ type PostEntry = {
   slug: string;
   sourcePath: string;
   series?: string;
+  tags: string[];
   draft: boolean;
   body: string;
   thumbnail?: string;
@@ -243,6 +245,21 @@ function assertUniqueSlugs(entries: PostEntry[]): void {
     .join('\n');
   throw new Error(
     `[content] slug 가 중복되었습니다. slug 는 전체 글에서 유일해야 합니다.\n${detail}`,
+  );
+}
+
+/** 공개 글의 서로 다른 태그가 같은 주소('Node.js' 와 'Node-js' → '/tags/Node-js')가 되면 빌드를 실패시킨다. */
+function assertUniqueTagSlugs(entries: PostEntry[]): void {
+  const tags = new Set(entries.filter((entry) => !entry.draft).flatMap((entry) => entry.tags));
+  const tagsBySlug = Map.groupBy(tags, toTagSlug);
+  const collisions = [...tagsBySlug].filter(([, group]) => group.length > 1);
+  if (collisions.length === 0) return;
+
+  const detail = collisions
+    .map(([slug, group]) => `  - /tags/${slug}: ${group.map((tag) => `"${tag}"`).join(', ')}`)
+    .join('\n');
+  throw new Error(
+    `[content] 서로 다른 태그가 같은 주소가 됩니다. 태그 표기를 하나로 맞춰 주세요.\n${detail}`,
   );
 }
 
@@ -309,6 +326,7 @@ export default defineConfig({
   collections: { posts, series, projects, about },
   prepare: ({ posts, series, projects }) => {
     assertUniqueSlugs(posts);
+    assertUniqueTagSlugs(posts);
     assertSeriesExist(posts, new Set(series.map((entry) => entry.slug)));
     assertFeaturedProjectLimit(projects);
     excludeDraftOnlyAssets([...posts, ...projects]);

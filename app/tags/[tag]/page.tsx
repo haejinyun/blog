@@ -6,6 +6,7 @@ import { postRepository } from '@/lib/content';
 import { decodeParam, toStaticParams } from '@/lib/route-params';
 import { tagPath } from '@/lib/routes';
 import { createPageMetadata } from '@/lib/seo/metadata';
+import { toTagSlug } from '@/lib/tag-slug';
 
 export const dynamicParams = false;
 
@@ -13,17 +14,22 @@ export async function generateStaticParams() {
   const tags = await postRepository.getAllTags();
   return toStaticParams(
     'tag',
-    tags.map(({ tag }) => tag),
+    tags.map(({ tag }) => toTagSlug(tag)),
   );
 }
 
-async function getTagFromParams(params: PageProps<'/tags/[tag]'>['params']): Promise<string> {
-  const { tag } = await params;
-  return decodeParam(tag);
+/** 주소 조각('Node-js')에 해당하는 태그 이름('Node.js'). 없으면 null */
+async function findTagFromParams(
+  params: PageProps<'/tags/[tag]'>['params'],
+): Promise<string | null> {
+  const slug = decodeParam((await params).tag);
+  const tags = await postRepository.getAllTags();
+  return tags.find(({ tag }) => toTagSlug(tag) === slug)?.tag ?? null;
 }
 
 export async function generateMetadata({ params }: PageProps<'/tags/[tag]'>): Promise<Metadata> {
-  const tag = await getTagFromParams(params);
+  const tag = await findTagFromParams(params);
+  if (!tag) return {};
   return createPageMetadata({
     title: `#${tag}`,
     description: `"${tag}" 태그가 달린 글 목록`,
@@ -32,7 +38,8 @@ export async function generateMetadata({ params }: PageProps<'/tags/[tag]'>): Pr
 }
 
 export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {
-  const tag = await getTagFromParams(params);
+  const tag = await findTagFromParams(params);
+  if (!tag) notFound();
   const posts = await postRepository.getPostsByTag(tag);
   if (posts.length === 0) notFound();
 
