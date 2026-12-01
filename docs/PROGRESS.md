@@ -10,7 +10,7 @@
 ## 현재 상태 (2026-11-22 기준, `https://paori.dev` 배포 완료)
 
 - SPEC 8장의 Phase 1~4 완료, velog 마이그레이션 1차(시리즈 1개, 7편) 완료, Vercel 배포와 도메인 연결 완료
-- 테스트: `pnpm test` 135개 통과, 13개 skip (draft 대상 없음 9개, Projects 숨김 4개) / `pnpm lint` 통과
+- 테스트: `pnpm test` 149개 통과, 13개 skip (draft 대상 없음 9개, Projects 숨김 4개) / `pnpm lint` 통과
 - About 페이지 공개 (2026-11-23, 상단 메뉴 BLOG·SERIES·ABOUT). Projects는 아직 숨김
 - git: GitHub `haejinyun/blog`(공개)의 `main`. push하면 Vercel이 자동 배포한다. **커밋은 사용자가 요청할 때만** 한다
 - 검색 등록 완료: Google Search Console(도메인 속성), 네이버 서치어드바이저. `vercel.app` → `paori.dev` 리다이렉트 완료
@@ -149,6 +149,12 @@ pnpm build && pnpm preview   # 정적 결과물 확인
 | 2026-11-23 | 본문 표는 가로 스크롤 상자로 감쌈 (`MdxTable`) | 모바일에서 넓은 표가 페이지 전체를 가로로 밀었음 |
 | 2026-11-23 | 인용문의 자동 따옴표·기울임·굵기 500 제거 (`app/globals.css`) | 사용자 요청. 원문 따옴표와 겹쳐 두 번 찍혔고, 한글은 기울임 글꼴이 없어 억지로 눕혀짐. Typography가 자동으로 붙이는 것은 인라인 코드 백틱(이미 제거)과 인용문 따옴표 두 가지뿐임을 확인 |
 | 2026-11-23 | 방문 통계로 Vercel Web Analytics 추가 (`@vercel/analytics` 2.0.1 고정, 루트 layout `<Analytics />`) | 사용자 요청. 쿠키 없음, 실패해도 본문 영향 없음(테스트). SPEC 2·12장. 대시보드에서 Analytics 활성화 필요. 좋아요/조회수(SPEC 10장)와는 별개 |
+| 2026-12-02 | 로컬 원고 가져오기 스크립트(`pnpm import:local`) + 로컬 스킬 `new-post` | 사용자 요청: 새 글 올리는 순서를 매번 기억하지 않도록. 기계적인 일(파일·이미지·frontmatter)은 스크립트로 항상 같게, 확인 절차(alt, 태그 표기, 민감 정보, 테스트, 화면)는 스킬로. 스킬에는 로컬 원고 경로가 있어서 git 제외(사용자 결정) |
+| 2026-12-02 | 태그 주소에서 점(.)을 하이픈으로 (`lib/tag-slug.ts`의 `toTagSlug`, 'Node.js' → `/tags/Node-js`). 서로 다른 태그가 같은 주소가 되면 빌드 실패 | `/tags/Node.js`는 끝이 확장자처럼 보여 정적 서버가 `.html`을 붙이지 않음(로컬 serve에서 폴더 목록이 뜸). 사용자 선택: 점만 바꿔 기존 태그 주소 유지 |
+| 2026-12-02 | 제목·설명에 단어 단위 줄바꿈(`break-keep`): 글 상단, 페이지 제목, 글·시리즈 목록 | 한글 제목이 "찾 / 기까지"처럼 단어 중간에서 끊겼음 |
+| 2026-12-02 | 넓은 화면의 고정 목차는 화면 높이(`100dvh - 8rem`) 안에서 목차만 스크롤, 지금 읽는 항목이 목차 상자 밖이면 목차를 따라 스크롤(`useKeepActiveItemVisible`, window는 건드리지 않음). 목차 항목도 break-keep | 사용자 요청: 소제목이 많은 socket 글에서 목차 아래쪽이 잘렸음 |
+| 2026-12-02 | 글 목록·시리즈 상세 목록·시리즈 목록의 행 전체를 클릭 가능하게 (늘린 링크, `components/common/stretched-link.ts`). 행 안의 태그 링크는 위에 올려 따로 동작 | 사용자 요청: 제목에만 링크가 있어 불편. 행 전체를 <a>로 감싸면 태그 링크가 링크 안의 링크가 되어서 제목 링크의 ::after를 행 전체로 펼침. 화면 읽기 프로그램에는 기존과 같은 링크 구성 |
+| 2026-12-02 | 이미지 아래 `_캡션_` 줄은 지금처럼 본문의 기울임 글씨로 둠 (캡션 전용 스타일 만들지 않음) | 사용자 결정. 캡션 내용은 의미가 있어 원고에 남김. 나중에 바꾸려면 이미지 바로 다음 문단의 em 한 줄을 작은 회색·기울임 없음으로 |
 | 2026-11-20 | 디자인 문서의 숫자 간격 토큰(`--spacing-6: 6px` 등)은 가져오지 않고 `section`(56px)·`card`(14px)·`element`(10px)로 정함 | 숫자 토큰은 Tailwind 기본 눈금(`p-6` = 24px)을 덮어씀. 범위 값(48-71px)은 CSS 값이 아니라서 범위 안의 값 하나로 |
 
 ---
@@ -263,5 +269,7 @@ pnpm build && pnpm preview   # 정적 결과물 확인
 - **푸터 이스터에그**: 파오리 아이콘 + 모달(샘플 내용), 테스트 2개 추가
 - **About 작성**: 구조화 스키마(`velite.config.ts`의 `resumeEntry`), `components/about/*`(hero, section, resume-entry-list), `formatResumePeriod`, 테스트 4개 추가
 - **목차·글 상단·이스터에그 (2026-11-23)**: 목차 부드러운 스크롤 + 위치 보정(`lib/scroll-behavior.ts`를 맨 위로 버튼과 공용), 수정일 표시 삭제, 편지 줄바꿈, 테스트 3개 추가
+- **socket 글 발행 준비 (2026-12-02)**: `/new-post socket`으로 가져옴(본문 이미지 4개 + 썸네일, alt 3개 작성), 사용자가 index.md에서 태그·소개 직접 수정, 민감 정보 검사 통과. 코드 하이라이팅 테스트가 언어 없는 코드 블록만 있는 글을 고르던 문제 수정, 태그 주소 점 처리, 제목 break-keep
+- **새 글 올리기 자동화 (2026-12-02)**: `scripts/import-local-post.ts`(`pnpm import:local`), 로컬 스킬 `.claude/skills/new-post/SKILL.md`, `.gitignore`에 `.claude/skills/`. socket 원고로 확인: IMG-socket-5가 없어서 멈추는 것, 복사본(IMG-socket-5 블록 제거)으로 가져오기·빌드·민감 정보 검사 통과 확인 후 삭제
 - **velog 글 1편 추가 (2026-11-23)**: `--post` 옵션, `json-ld` 글(이미지 5개, 태그 JSON-LD·geo) 가져옴, 민감 정보 검사 통과, 목차 `undefined` 버그 수정 + 테스트 1개
 - **코드 표시**: Shiki 하이라이팅, 인라인 코드 백틱 제거, 테스트 2개 추가(`tests/e2e/code.spec.ts`). 검색 등록·vercel.app 리다이렉트 완료(사용자)
