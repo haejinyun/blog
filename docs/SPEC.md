@@ -293,6 +293,14 @@ Phase 1(기반), 2(탐색), 3(SEO), 4(포트폴리오/이력)는 모두 끝났�
 - 재실행해도 안전해야 한다. 이미 있는 글과 시리즈 파일은 건너뛰어 로컬에서 고친 내용을 지키고, `--force`를 줄 때만 덮어쓴다.
 - frontmatter 대응: title ← `title`, description ← `short_description`, date ← `released_at`, updated ← `updated_at` (한국 시간 날짜가 다를 때만), tags ← `tags`, series·seriesOrder ← 시리즈와 순서, thumbnail ← `thumbnail`
 
+### 로컬 원고 가져오기 (2026-12-02 추가)
+
+- `pnpm import:local <원고 .md 경로> [--date <ISO 8601>] [--force]`로 로컬 원고 폴더의 글 하나를 가져온다 (`scripts/import-local-post.ts`).
+- 원고 규칙: `<루트>/revised/<이름>.md`(본문, 첫 줄 `# 제목`, 이미지 `![IMG-<이름>-N 설명](placeholder)`), `<이름>_publish.md`(발행 정보 표 + `## 소개`), `<루트>/images/<이름>/IMG-<이름>-N.png`.
+- 제목은 frontmatter로 옮기고, 썸네일과 같은 본문 이미지는 뺀다 (글 상단에 대표 이미지로 보이므로). HTML 주석은 지운다.
+- 이미지 파일이 없거나 `placeholder`·`[작성 자리]`가 남아 있으면 아무것도 쓰지 않고 실패한다. 같은 slug가 있으면 `--force`일 때만 덮어쓴다.
+- 이후 확인 절차(이미지 설명, 태그 표기, 민감 정보, 빌드·테스트, 화면 확인)는 로컬 스킬 `new-post`(`.claude/skills/`, git 제외)가 안내한다.
+
 ## 12. 배포 (2026-11-22 범위 추가)
 
 - 호스팅은 Vercel. GitHub `haejinyun/blog`의 `main`에 push하면 자동으로 배포된다.

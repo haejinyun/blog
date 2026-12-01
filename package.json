@@ -15,7 +15,8 @@
     "lint": "biome check . && pnpm build:content && next typegen && tsc --noEmit",
     "format": "biome check --write .",
     "test": "pnpm build && playwright test",
-    "import:velog": "node scripts/import-velog.ts"
+    "import:velog": "node scripts/import-velog.ts",
+    "import:local": "node scripts/import-local-post.ts"
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
