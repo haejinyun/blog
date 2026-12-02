@@ -30,6 +30,7 @@ const ALLOWED_EXTERNAL_ORIGINS = new Set([
   'http://www.sitemaps.org',
   'http://www.w3.org',
   new URL(siteConfig.author.github).origin,
+  new URL(siteConfig.author.linkedin).origin,
 ]);
 
 function postUrl(slug: string): string {

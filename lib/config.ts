@@ -23,6 +23,7 @@ export const siteConfig = {
     englishName: 'Haejin Yun',
     email: 'dbshaejin@gmail.com',
     github: 'https://github.com/haejinyun',
+    linkedin: 'https://www.linkedin.com/in/haejinyun/',
   },
   /** 옮기기 전 블로그. 아직 옮기지 않은 글이 있어서 /blog 목록 아래에 안내한다. 다 옮기면 지운다 */
   previousBlogUrl: 'https://velog.io/@haejinyun',

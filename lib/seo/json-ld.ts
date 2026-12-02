@@ -22,7 +22,7 @@ function createPersonNode() {
     name: siteConfig.author.name,
     url: toAbsoluteUrl('/'),
     email: `mailto:${siteConfig.author.email}`,
-    sameAs: [siteConfig.author.github],
+    sameAs: [siteConfig.author.github, siteConfig.author.linkedin],
   };
 }
 

@@ -68,6 +68,28 @@ test.describe('글 상세 맨 위로 버튼', () => {
   });
 });
 
+test.describe('푸터 링크', () => {
+  test('Email, GitHub, LinkedIn 아이콘 링크가 config 주소를 가리킨다', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+
+    const email = footer.getByRole('link', { name: 'Email' });
+    await expect(email).toHaveAttribute('href', `mailto:${siteConfig.author.email}`);
+    await expect(email).not.toHaveAttribute('target', '_blank');
+
+    for (const [name, href] of [
+      ['GitHub', siteConfig.author.github],
+      ['LinkedIn', siteConfig.author.linkedin],
+    ] as const) {
+      const link = footer.getByRole('link', { name: new RegExp(`^${name}`) });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+      await expect(link.locator('svg')).toBeVisible();
+    }
+  });
+});
+
 test.describe('푸터 파오리 이스터에그', () => {
   test('파오리를 누르면 모달이 열리고 Esc 로 닫힌다', async ({ page }) => {
     await page.goto('/');
