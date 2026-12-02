@@ -31,6 +31,14 @@ export function AboutHero({ role, headline, resumePdf }: AboutHeroProps) {
         >
           GitHub ↗
         </a>
+        <a
+          href={siteConfig.author.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4 hover:no-underline"
+        >
+          LinkedIn ↗
+        </a>
         {resumePdf && (
           <a href={resumePdf} download className="underline underline-offset-4 hover:no-underline">
             이력서 PDF 다운로드

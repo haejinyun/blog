@@ -14,7 +14,7 @@ test.describe('/about', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(siteConfig.author.name);
   });
 
-  test('상단에 직함, 이름, 한 줄 소개, GitHub 링크가 보인다', async ({ page }) => {
+  test('상단에 직함, 이름, 한 줄 소개, GitHub·LinkedIn 링크가 보인다', async ({ page }) => {
     await page.goto('/about');
 
     const hero = page.getByRole('main').locator('header').first();
@@ -22,6 +22,7 @@ test.describe('/about', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(siteConfig.author.name);
     await expect(hero.getByText(builtAbout.headline)).toBeVisible();
     await expect(hero.locator(`a[href="${siteConfig.author.github}"]`)).toBeVisible();
+    await expect(hero.locator(`a[href="${siteConfig.author.linkedin}"]`)).toBeVisible();
   });
 
   test('내용이 있는 섹션만 순서대로 보인다', async ({ page }) => {
