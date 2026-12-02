@@ -27,3 +27,5 @@ content/drafts/
 
 # Claude Code 로컬 스킬 (새 글 올리기 등). 로컬 원고 경로가 들어 있어서 이 컴퓨터에서만 쓴다
 .claude/skills/
+.vercel
+.env*
