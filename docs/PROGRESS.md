@@ -10,7 +10,7 @@
 ## 현재 상태 (2026-11-22 기준, `https://paori.dev` 배포 완료)
 
 - SPEC 8장의 Phase 1~4 완료, velog 마이그레이션 1차(시리즈 1개, 7편) 완료, Vercel 배포와 도메인 연결 완료
-- 테스트: `pnpm test` 149개 통과, 13개 skip (draft 대상 없음 9개, Projects 숨김 4개) / `pnpm lint` 통과
+- 테스트: `pnpm test` 150개 통과, 13개 skip (draft 대상 없음 9개, Projects 숨김 4개) / `pnpm lint` 통과
 - About 페이지 공개 (2026-11-23, 상단 메뉴 BLOG·SERIES·ABOUT). Projects는 아직 숨김
 - git: GitHub `haejinyun/blog`(공개)의 `main`. push하면 Vercel이 자동 배포한다. **커밋은 사용자가 요청할 때만** 한다
 - 검색 등록 완료: Google Search Console(도메인 속성), 네이버 서치어드바이저. `vercel.app` → `paori.dev` 리다이렉트 완료
@@ -155,6 +155,7 @@ pnpm build && pnpm preview   # 정적 결과물 확인
 | 2026-12-02 | 넓은 화면의 고정 목차는 화면 높이(`100dvh - 8rem`) 안에서 목차만 스크롤, 지금 읽는 항목이 목차 상자 밖이면 목차를 따라 스크롤(`useKeepActiveItemVisible`, window는 건드리지 않음). 목차 항목도 break-keep | 사용자 요청: 소제목이 많은 socket 글에서 목차 아래쪽이 잘렸음 |
 | 2026-12-02 | 글 목록·시리즈 상세 목록·시리즈 목록의 행 전체를 클릭 가능하게 (늘린 링크, `components/common/stretched-link.ts`). 행 안의 태그 링크는 위에 올려 따로 동작 | 사용자 요청: 제목에만 링크가 있어 불편. 행 전체를 <a>로 감싸면 태그 링크가 링크 안의 링크가 되어서 제목 링크의 ::after를 행 전체로 펼침. 화면 읽기 프로그램에는 기존과 같은 링크 구성 |
 | 2026-12-02 | 이미지 아래 `_캡션_` 줄은 지금처럼 본문의 기울임 글씨로 둠 (캡션 전용 스타일 만들지 않음) | 사용자 결정. 캡션 내용은 의미가 있어 원고에 남김. 나중에 바꾸려면 이미지 바로 다음 문단의 em 한 줄을 작은 회색·기울임 없음으로 |
+| 2026-12-02 | 푸터에 LinkedIn 링크 추가 (`siteConfig.author.linkedin`), 홈·About Person JSON-LD `sameAs`에도 넣음. 푸터 링크를 글자에서 아이콘(메일·GitHub·LinkedIn, `components/icons/`)으로 바꾸고 GitHub·LinkedIn은 새 탭. About 상단 GitHub 옆에 `LinkedIn ↗` | 사용자 요청. 외부 링크는 `lib/config.ts`에서만 관리. 아이콘은 의존성 없이 인라인 SVG, 이름은 aria-label·title로 |
 | 2026-11-20 | 디자인 문서의 숫자 간격 토큰(`--spacing-6: 6px` 등)은 가져오지 않고 `section`(56px)·`card`(14px)·`element`(10px)로 정함 | 숫자 토큰은 Tailwind 기본 눈금(`p-6` = 24px)을 덮어씀. 범위 값(48-71px)은 CSS 값이 아니라서 범위 안의 값 하나로 |
 
 ---
